@@ -1,0 +1,50 @@
+{
+    https_port 443
+    servers {
+        protocols h1 h2
+    }
+}
+
+blog.example.com {
+    # 1. 匹配 XHTTP 代理流量（务必保留末尾的 * 通配符）
+    @xhttp {
+        path /video*
+    }
+
+    # 2. 将匹配的流量通过 h2c 转发给本地 Xray
+    reverse_proxy @xhttp h2c://127.0.0.1:10000 {
+        flush_interval -1
+    }
+
+    # 3. 正常的 Astro 静态网站配置保持不变
+    root * /srv/astro
+    encode zstd gzip
+    file_server {
+        index index-demo.html
+    }
+}    
+
+example.com {
+    root * /srv/astro
+    encode zstd gzip
+    file_server {
+        index index-demo.html
+    }
+}
+
+
+www.example.com {
+    reverse_proxy 127.0.0.1:5244 {
+        flush_interval -1
+        request_buffers 0
+#        header_up Host {upstream_hostport}
+        header_up X-Real-IP {remote_host}
+#        transport http {
+#            versions 1.1
+#            read_timeout 3600s
+#            write_timeout 3600s
+#            response_header_timeout 3600s
+#        }
+    }
+}
+

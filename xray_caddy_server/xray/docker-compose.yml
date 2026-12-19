@@ -1,0 +1,13 @@
+services:
+  xray:
+    image: ghcr.io/xtls/xray-core:latest
+    container_name: xray
+    restart: always
+    network_mode: host
+    volumes:
+      - ./config.json:/usr/local/etc/xray/config.json:ro
+    environment:
+      - TZ=Europe/Berlin
+    command: ["run", "-c", "/usr/local/etc/xray/config.json"]
+
+

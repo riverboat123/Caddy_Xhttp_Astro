@@ -1,0 +1,13 @@
+services:
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./srv:/srv
+      - ./data:/data      # 必须挂载，持久化保存 HTTPS 证书
+      - ./config:/config
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
