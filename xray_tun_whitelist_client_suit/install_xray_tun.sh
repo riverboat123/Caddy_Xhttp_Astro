@@ -186,9 +186,6 @@ if ! is_valid_ipv4 "$CF_HOST"; then
     echo "错误: CF_DNS 必须是有效的 IPv4 地址。" >&2
     exit 1
 fi
-DOH_CF="https://${CF_HOST}/dns-query"
-DNS_SERVERS="[\"$DOH_CF\"]"
-
 if is_valid_ipv4 "$VPS_ADDR"; then
     VPS_DIRECT_RULE="{
         \"type\": \"field\",
@@ -206,7 +203,6 @@ fi
 
 CONFIG_TEMPLATE=$(cat "$XRAY_CONFIG_TEMPLATE")
 CONFIG_TEMPLATE=${CONFIG_TEMPLATE//\{\{LOG_LEVEL\}\}/${LOG_LEVEL:-warning}}
-CONFIG_TEMPLATE=${CONFIG_TEMPLATE//\{\{DNS_SERVERS\}\}/$DNS_SERVERS}
 CONFIG_TEMPLATE=${CONFIG_TEMPLATE//\{\{CF_DNS\}\}/$CF_HOST}
 CONFIG_TEMPLATE=${CONFIG_TEMPLATE//\{\{TUN_NAME\}\}/${TUN_NAME:-xray0}}
 CONFIG_TEMPLATE=${CONFIG_TEMPLATE//\{\{TUN_MTU\}\}/${TUN_MTU:-1500}}

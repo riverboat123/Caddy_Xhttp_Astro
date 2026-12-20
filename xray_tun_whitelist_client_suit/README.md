@@ -21,7 +21,7 @@ sudo bash ./install_xray_tun.sh
 
 - `ENABLE_INSTALL_PROXY=true` 使用代理下载；设为 `false` 则不使用代理。
 - Xray 官方 `geosite:cn` 和 `geoip:cn` 规则走直连，局域网地址保持直连，其余 TCP/UDP 流量走代理。
-- DNS 使用 `setup.conf` 中配置的 Cloudflare DoH 地址，并为 DoH 服务地址添加直连规则，不配置明文 DNS 回退。
+- DNS 请求由 Xray 的 DNS outbound 处理：`geosite:cn` 域名优先使用阿里 DoH，其余域名优先使用 `setup.conf` 中 `CF_DNS` 指定的 Cloudflare DoH；回退服务器仍使用 DoH，不配置明文 DNS 回退。阿里 DoH 地址直连，Cloudflare DoH 地址按配置经代理访问。
 
 ## Xray 核心更新
 
