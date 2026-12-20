@@ -140,18 +140,24 @@ net.ipv6.conf.default.disable_ipv6 = $DISABLE_IPV6_VALUE
 SYSCTL
 sysctl -p /etc/sysctl.d/99-xray-tun.conf >/dev/null 2>&1 || true
 
-echo ">>> 正在下载 Xray-core..."
+echo ">>> 正在准备安装依赖..."
 apt-get update -qq
 apt-get install -y -qq curl unzip ca-certificates iproute2 >/dev/null
 require_command curl
 require_command unzip
 
+if [[ -x /usr/local/bin/xray ]]; then
+    echo ">>> 检测到 Xray 已安装，跳过下载和安装。"
+else
+    echo ">>> 正在下载 Xray-core..."
+    mkdir -p /usr/local/bin /usr/local/share/xray
+    curl --fail --location --retry 3 --connect-timeout 20 "${DOWNLOAD_URL}" --output /tmp/xray.zip
+    unzip -oq /tmp/xray.zip xray -d /usr/local/bin/
+    unzip -oq /tmp/xray.zip geoip.dat geosite.dat -d /usr/local/share/xray/
+    chmod 0755 /usr/local/bin/xray
+    rm -f /tmp/xray.zip
+fi
 mkdir -p /usr/local/etc/xray /usr/local/share/xray /var/log/xray
-curl --fail --location --retry 3 --connect-timeout 20 "${DOWNLOAD_URL}" --output /tmp/xray.zip
-unzip -oq /tmp/xray.zip xray -d /usr/local/bin/
-unzip -oq /tmp/xray.zip geoip.dat geosite.dat -d /usr/local/share/xray/
-chmod 0755 /usr/local/bin/xray
-rm -f /tmp/xray.zip
 require_command /usr/local/bin/xray
 if [[ ! -s /usr/local/share/xray/geoip.dat || ! -s /usr/local/share/xray/geosite.dat ]]; then
     echo "错误: Xray 官方发布包缺少有效的 geoip.dat 或 geosite.dat。" >&2
